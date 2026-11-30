@@ -1,5 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
+// The one literal for the Smart AI router model. Must match the ai_models row seeded by migrations.
+const SMART_AI_MODEL_ID = "openrouter/auto";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
@@ -89,7 +92,7 @@ async function callOpenRouter(
     max_tokens: maxTokens,
   };
 
-  if (modelId === "openrouter/auto") {
+  if (modelId === SMART_AI_MODEL_ID) {
     const plugin: Record<string, unknown> = { id: "auto-router" };
     if (costTier) plugin.cost_tier = costTier;
     if (allowedModels && allowedModels.length > 0) plugin.allowed_models = allowedModels;
@@ -327,7 +330,7 @@ Deno.serve(async (req: Request) => {
       model = found;
     } else {
       // Smart AI: use openrouter/auto
-      const smartAI = allModels.find(m => m.model_id === "openrouter/auto");
+      const smartAI = allModels.find(m => m.model_id === SMART_AI_MODEL_ID);
       if (!smartAI) throw new Error("Smart AI model not configured");
       model = smartAI;
       isSmartAI = true;
@@ -390,7 +393,7 @@ Deno.serve(async (req: Request) => {
       p_user_id: userId,
       p_amount: reservedCredits,
       p_provider: isSmartAI ? "openrouter" : model.provider,
-      p_model: isSmartAI ? "openrouter/auto" : model.model_id,
+      p_model: isSmartAI ? SMART_AI_MODEL_ID : model.model_id,
       p_mode: effectiveMode,
       p_input_tokens: null,
       p_output_tokens: null,
@@ -419,7 +422,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // ─── Call OpenRouter ───
-    const openRouterModelId = isSmartAI ? "openrouter/auto" : model.model_id;
+    const openRouterModelId = isSmartAI ? SMART_AI_MODEL_ID : model.model_id;
 
     // Build allowed_models list for Smart AI: only registered, active chat models
     let allowedModels: string[] | undefined;
