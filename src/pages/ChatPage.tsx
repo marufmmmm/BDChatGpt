@@ -3,12 +3,13 @@ import { useParams } from 'react-router-dom';
 import {
   Bot, Check, ChevronDown, Paperclip, Send, Sparkles, UserRound, X, Zap,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/auth';
 import { type AIModel, chatPacks } from '@/lib/types';
 import { fetchModels, fetchProfileCredits, purchaseCredits, sendChatRequest, type ChatResponse } from '@/lib/ai-api';
 
 export function ChatPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [message, setMessage] = useState('');
   const [selectedMode, setSelectedMode] = useState<'auto' | 'manual'>('auto');
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
@@ -17,9 +18,8 @@ export function ChatPage() {
   const [showBuyCredits, setShowBuyCredits] = useState(false);
   const [showModelPicker, setShowModelPicker] = useState(false);
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string; model?: string; credits?: number }[]>([
-    { role: 'assistant', content: 'Hello আহমেদ. I\'m ready when you are. What would you like to work on today?' },
+    { role: 'assistant', content: `Hello ${user?.name ?? 'there'}. I'm ready when you are. What would you like to work on today?` },
   ]);
-  const [file, setFile] = useState<string | null>(null);
   const [creditError, setCreditError] = useState('');
   const [generating, setGenerating] = useState(false);
   const [lastResponse, setLastResponse] = useState<ChatResponse | null>(null);
@@ -234,21 +234,20 @@ export function ChatPage() {
             </div>
           </div>
         )}
-        {file && (
-          <div className="ml-12 flex max-w-fit items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">
-            <Paperclip size={14} />{file}
-            <button onClick={() => setFile(null)}><X size={14} /></button>
-          </div>
-        )}
       </div>
 
       {/* Input */}
       <div className="mt-4">
         <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-50">
-          <label className="mb-0.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-400 hover:bg-white hover:text-indigo-600">
+          <button
+            type="button"
+            disabled
+            title="File attachments are not available yet"
+            aria-label="File attachments are not available yet"
+            className="mb-0.5 flex h-10 w-10 shrink-0 cursor-not-allowed items-center justify-center rounded-xl text-slate-300"
+          >
             <Paperclip size={19} />
-            <input type="file" className="hidden" onChange={e => setFile(e.target.files?.[0]?.name ?? null)} />
-          </label>
+          </button>
           <textarea
             value={message}
             onChange={e => setMessage(e.target.value)}
@@ -262,7 +261,10 @@ export function ChatPage() {
           </button>
         </div>
         <div className="mt-3 flex items-center justify-between px-1 text-[11px] text-slate-400">
-          <span>Press Enter to send · Shift + Enter for a new line</span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>Press Enter to send · Shift + Enter for a new line</span>
+            <span>File attachments coming soon</span>
+          </span>
           <span className="flex items-center gap-1">
             <Sparkles size={11} className="text-indigo-400" />
             {selectedMode === 'auto' ? 'Smart AI — best model selected automatically' : `Using ${currentModel?.display_name ?? 'selected model'}`}

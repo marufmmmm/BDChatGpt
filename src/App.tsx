@@ -15,9 +15,27 @@ import { AuthPage } from '@/pages/AuthPage';
 import { LegalPage } from '@/pages/LegalPage';
 import type { View } from '@/lib/types';
 
+const SIDEBAR_COLLAPSED_KEY = 'bdchat-sidebar-collapsed';
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function AppShell() {
   const { user, loading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(readSidebarCollapsed);
+  const toggleCollapsed = () => {
+    setCollapsed(prev => {
+      const next = !prev;
+      try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next)); } catch { /* preference not saved */ }
+      return next;
+    });
+  };
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -47,8 +65,14 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
-      <Sidebar current={current} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <main className="min-h-screen lg:pl-[280px]">
+      <Sidebar
+        current={current}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
+      <main className={`min-h-screen transition-[padding] duration-200 ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[280px]'}`}>
         <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-slate-200/70 bg-[#f7f8fc]/90 px-5 backdrop-blur-xl lg:px-10">
           <MobileMenuButton onClick={() => setMobileOpen(true)} />
           <div className="hidden items-center gap-2 text-sm text-slate-500 lg:flex">

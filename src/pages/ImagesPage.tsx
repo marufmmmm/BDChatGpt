@@ -5,8 +5,10 @@ import {
 } from 'lucide-react';
 import { imagePacks, seedAssets, type Asset, type AIModel } from '@/lib/types';
 import { fetchModels, fetchProfileCredits, purchaseCredits, sendChatRequest } from '@/lib/ai-api';
+import { useAuth } from '@/lib/auth';
 
 export function ImagesPage() {
+  const { user } = useAuth();
   const [prompt, setPrompt] = useState('');
   const [assets, setAssets] = useState<Asset[]>(seedAssets.filter(a => a.kind === 'image'));
   const [imageCredits, setImageCredits] = useState(100);
@@ -16,16 +18,24 @@ export function ImagesPage() {
   const [lastCredits, setLastCredits] = useState<number | null>(null);
   const [creditError, setCreditError] = useState('');
   const [imageModels, setImageModels] = useState<AIModel[]>([]);
+  const [modelsLoaded, setModelsLoaded] = useState(false);
 
   useEffect(() => {
     fetchModels().then(all => {
       setImageModels(all.filter(m => m.supports_image));
+      setModelsLoaded(true);
     });
     fetchProfileCredits().then(c => setImageCredits(c.free + c.paid));
   }, []);
 
   const generate = async () => {
-    if (!prompt.trim() || generating || imageModels.length === 0) return;
+    if (!prompt.trim() || generating) return;
+    if (imageModels.length === 0) {
+      if (modelsLoaded && user?.id === 'demo') {
+        setCreditError('Image generation is unavailable in demo mode. Connect your account to use this feature.');
+      }
+      return;
+    }
 
     const isComplex = prompt.length > 80 || /cinematic|detailed|artistic|photorealistic|4k|8k|ultra|masterpiece|intricate|professional/i.test(prompt);
     const model = isComplex
@@ -33,7 +43,11 @@ export function ImagesPage() {
       : imageModels.find(m => m.tier === 'image_standard') ?? imageModels[0];
 
     if (imageCredits < model.minimum_credits) {
-      setCreditError(`You need ${model.minimum_credits} credits for ${model.display_name}, but you have ${imageCredits}. Buy more credits to continue.`);
+      setCreditError(
+        user?.id === 'demo'
+          ? 'Image generation is unavailable in demo mode. Connect your account to use this feature.'
+          : `You need ${model.minimum_credits} credits for ${model.display_name}, but you have ${imageCredits}. Buy more credits to continue.`,
+      );
       setShowBuyModal(true);
       return;
     }

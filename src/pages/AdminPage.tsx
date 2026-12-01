@@ -81,11 +81,6 @@ export function AdminPage() {
         <p className="mt-3 text-sm leading-6 text-slate-600">
           This page is only available to the real admin account. If you used the demo account, sign out and sign in with your Supabase admin email and password.
         </p>
-        <div className="mt-5 rounded-2xl bg-white p-4 text-left text-sm text-slate-600">
-          <div className="font-bold text-slate-800">Admin sign-in</div>
-          <div className="mt-2">Email: <span className="font-semibold">testadmin@test.com</span></div>
-          <div>Password: <span className="font-semibold">TestAdmin123!</span></div>
-        </div>
       </div>
     );
   }
