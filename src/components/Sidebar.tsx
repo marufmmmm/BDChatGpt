@@ -76,7 +76,7 @@ export function Sidebar({
   ];
 
   const content = (
-    <div className="flex h-full flex-col bg-[#111827] text-white">
+    <div className="flex h-full flex-col bg-[#fbfbf9] text-slate-900">
       {/* Logo */}
       <div className="mb-5 flex items-center justify-between px-4 pt-4 lg:group-data-[collapsed=true]:flex-col lg:group-data-[collapsed=true]:gap-3 lg:group-data-[collapsed=true]:px-2">
         <button className="flex items-center gap-3" onClick={() => { navigate('/'); onClose(); }} title="BDChat home">
@@ -97,12 +97,12 @@ export function Sidebar({
               aria-expanded={!collapsed}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:flex"
+              className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-900 lg:flex"
             >
               {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </button>
           )}
-          <button className="rounded-lg p-1 text-slate-400 hover:bg-white/10 lg:hidden" onClick={onClose} aria-label="Close menu">
+          <button className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 lg:hidden" onClick={onClose} aria-label="Close menu">
             <X size={18} />
           </button>
         </div>
@@ -114,7 +114,7 @@ export function Sidebar({
           onClick={newChat}
           title="New chat"
           aria-label="New chat"
-          className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-bold text-slate-900 shadow-lg shadow-black/10 transition hover:bg-indigo-50 lg:group-data-[collapsed=true]:px-0"
+          className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-bold text-slate-900 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 lg:group-data-[collapsed=true]:px-0"
         >
           <Plus size={17} /> <span className="lg:group-data-[collapsed=true]:hidden">New chat</span>
         </button>
@@ -122,7 +122,7 @@ export function Sidebar({
 
       {/* Search */}
       <div className="px-3 pb-2 lg:group-data-[collapsed=true]:hidden">
-        <div className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
           <Search size={15} className="text-slate-500" />
           <input
             value={search}
@@ -145,8 +145,8 @@ export function Sidebar({
               onClick={() => { navigate(`/chat/${chat.id}`); onClose(); }}
               className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${
                 location.pathname === `/chat/${chat.id}`
-                  ? 'bg-white/10 text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                  ? 'bg-slate-200/70 text-slate-900'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               <MessageCircle size={15} className="shrink-0 opacity-60" />
@@ -157,25 +157,25 @@ export function Sidebar({
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); setActiveMenu(activeMenu === chat.id ? null : chat.id); }}
-              className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 opacity-0 transition hover:bg-white/10 hover:text-white group-hover:opacity-100"
+              className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 opacity-0 transition hover:bg-slate-200 hover:text-slate-900 group-hover:opacity-100"
             >
               <MoreHorizontal size={16} />
             </button>
             {activeMenu === chat.id && (
-              <div className="absolute right-1 top-10 z-10 w-32 rounded-xl border border-white/10 bg-[#1f2545] py-1 shadow-xl">
+              <div className="absolute right-1 top-10 z-10 w-32 rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
                 <button
                   onClick={() => {
                     const title = prompt('Rename chat', chat.title);
                     if (title) renameChat(chat.id, title);
                     setActiveMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/5"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white"
                 >
                   <MessageCircle size={13} /> Rename
                 </button>
                 <button
                   onClick={() => { deleteChat(chat.id); setActiveMenu(null); }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-red-400 hover:bg-white/5"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-red-400 hover:bg-white"
                 >
                   <Trash2 size={13} /> Delete
                 </button>
@@ -186,7 +186,7 @@ export function Sidebar({
       </div>
 
       {/* Nav links */}
-      <div className="border-t border-white/5 px-3 py-3">
+      <div className="border-t border-slate-200 px-3 py-3">
         <div className="mb-1 px-2 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500 lg:group-data-[collapsed=true]:hidden">Workspace</div>
         <nav className="space-y-0.5">
           {navItems.map(item => (
@@ -202,8 +202,8 @@ export function Sidebar({
       </div>
 
       {/* User card */}
-      <div className="border-t border-white/5 p-3">
-        <div className="mb-3 rounded-2xl border border-white/10 bg-white/5 p-3 lg:group-data-[collapsed=true]:hidden">
+      <div className="border-t border-slate-200 p-3">
+        <div className="mb-3 rounded-2xl border border-slate-200 bg-white p-3 lg:group-data-[collapsed=true]:hidden">
           <div className="mb-2 flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-300">Storage</span>
             <span className="text-slate-400">45 / 100 MB</span>
@@ -211,14 +211,14 @@ export function Sidebar({
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
             <div className="h-full w-[45%] rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" />
           </div>
-          <button onClick={() => { navigate('/subscription'); onClose(); }} className="mt-2 flex items-center gap-1 text-xs font-bold text-indigo-300 hover:text-white">
+          <button onClick={() => { navigate('/subscription'); onClose(); }} className="mt-2 flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-white">
             Upgrade plan <ArrowRight size={12} />
           </button>
         </div>
         <button
           onClick={signOut}
           title="Sign out"
-          className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-white/5 lg:group-data-[collapsed=true]:justify-center"
+          className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-white lg:group-data-[collapsed=true]:justify-center"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-pink-400 font-bold text-slate-900">
             {user?.name?.[0] ?? 'U'}
@@ -255,9 +255,9 @@ function NavButton({ label, icon: Icon, active, onClick }: { label: string; icon
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition lg:group-data-[collapsed=true]:justify-center lg:group-data-[collapsed=true]:px-0 ${active ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition lg:group-data-[collapsed=true]:justify-center lg:group-data-[collapsed=true]:px-0 ${active ? 'bg-slate-200/70 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
     >
-      <Icon size={17} className={active ? 'text-indigo-300' : ''} />
+      <Icon size={17} className={active ? 'text-emerald-600' : ''} />
       <span className="lg:group-data-[collapsed=true]:hidden">{label}</span>
     </button>
   );

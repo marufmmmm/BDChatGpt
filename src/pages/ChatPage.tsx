@@ -72,6 +72,8 @@ export function ChatPage() {
 
   const currentModel = models.find(m => m.id === selectedModelId);
   const displayLabel = currentModel?.display_name ?? 'Smart AI';
+  const isEmpty = mode === 'chat' && messages.length <= 1 && !generating;
+  const firstName = (user?.name ?? '').split(' ')[0] || 'there';
   const compareModels = compareIds
     .map(id => models.find(m => m.id === id))
     .filter((m): m is AIModel => Boolean(m));
@@ -186,7 +188,7 @@ export function ChatPage() {
   return (
     <div className="animate-in mx-auto flex h-[calc(100vh-160px)] max-w-5xl flex-col">
       {/* Mode tabs: horizontal scroll on phones */}
-      <div className="-mx-1 mb-4 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar">
+      <div className={`-mx-1 mb-4 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar ${isEmpty ? 'hidden' : ''}`}>
         <ModeTab active={mode === 'chat'} onClick={() => onModeClick('chat')} icon={<Bot size={15} />} label="Chat" />
         <ModeTab active={mode === 'compare'} onClick={() => onModeClick('compare')} icon={<Sparkles size={15} />} label="Compare" />
         <ModeTab active={false} onClick={() => onModeClick('images')} icon={<ImageIcon size={15} />} label="Images" />
@@ -316,7 +318,7 @@ export function ChatPage() {
       )}
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 space-y-7 overflow-y-auto scrollbar rounded-3xl border border-slate-200/80 bg-white p-4 card-shadow sm:p-8">
+      <div ref={scrollRef} className={`flex-1 space-y-7 overflow-y-auto scrollbar rounded-3xl border border-slate-200/80 bg-white p-4 card-shadow sm:p-8 ${isEmpty ? 'hidden' : ''}`}>
         {messages.map((item, i) => (
           <div key={i} className={`flex gap-3 ${item.role === 'user' ? 'flex-row-reverse' : ''}`}>
             <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.role === 'assistant' ? 'bg-gradient-to-br from-indigo-500 to-pink-500 text-white' : 'bg-slate-100 text-slate-600'}`}>
@@ -371,6 +373,12 @@ export function ChatPage() {
         )}
       </div>
 
+      {isEmpty && (
+        <div className="flex flex-1 flex-col items-center justify-center text-center">
+          <h2 className="heading text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Hi {firstName}, how can I help you today?</h2>
+        </div>
+      )}
+
       {/* Input */}
       <div className="mt-4">
         {mode === 'compare' && compareModels.length > 0 && (
@@ -387,7 +395,7 @@ export function ChatPage() {
             ))}
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-50">
+        <div className="flex items-end gap-2 rounded-[28px] border border-slate-200 bg-white p-2 shadow-[0_8px_30px_rgba(15,23,42,0.08)] focus-within:border-emerald-300 focus-within:ring-4 focus-within:ring-emerald-50">
           <button
             type="button"
             disabled
@@ -428,10 +436,35 @@ export function ChatPage() {
         </div>
       </div>
 
+      {isEmpty && (
+        <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <EmptyChip label="Websites" soon />
+          <EmptyChip label="Videos" soon />
+          <EmptyChip label="Slides" soon />
+          <EmptyChip label="Images" onClick={() => navigate('/images')} />
+          <EmptyChip label="Compare" onClick={() => setMode('compare')} />
+        </div>
+      )}
+
       {showBuyCredits && (
         <BuyCreditsInline credits={chatCredits} onClose={() => setShowBuyCredits(false)} onBuy={async (amount) => { const res = await purchaseCredits(amount); if (res.success) { setChatCredits(res.newBalance); setCreditError(''); } else { setCreditError(res.error ?? 'Purchase failed'); } setShowBuyCredits(false); }} />
       )}
     </div>
+  );
+}
+
+function EmptyChip({ label, onClick, soon }: { label: string; onClick?: () => void; soon?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={soon}
+      title={soon ? `${label} is coming soon` : label}
+      className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${soon ? 'cursor-not-allowed border-slate-200 bg-white/70 text-slate-400' : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:border-emerald-300 hover:text-slate-900'}`}
+    >
+      {label}
+      {soon && <span className="text-[10px] uppercase tracking-wider">soon</span>}
+    </button>
   );
 }
 

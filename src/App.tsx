@@ -64,7 +64,7 @@ function AppShell() {
     : 'dashboard';
 
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
+    <div className="min-h-screen bg-[#fbfbf9] text-slate-900">
       <Sidebar
         current={current}
         mobileOpen={mobileOpen}
@@ -72,8 +72,9 @@ function AppShell() {
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
       />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_55%_30%,rgba(16,185,129,0.09),transparent_60%)]" />
       <main className={`min-h-screen transition-[padding] duration-200 ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[280px]'}`}>
-        <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-slate-200/70 bg-[#f7f8fc]/90 px-5 backdrop-blur-xl lg:px-10">
+        <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-slate-200/70 bg-[#fbfbf9]/90 px-5 backdrop-blur-xl lg:px-10">
           <MobileMenuButton onClick={() => setMobileOpen(true)} />
           <div className="hidden items-center gap-2 text-sm text-slate-500 lg:flex">
             <span className="font-semibold text-slate-800">Workspace</span>
